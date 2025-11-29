@@ -1,1 +1,51 @@
+from pathlib import Path
+import shutil
+import os
+
+#Path to Video folder
+videos_folder = Path(r"C:\Users\Mehdi\dwhelper")
+
+# Size limits in MB
+LIMIT_1 = 200
+LIMIT_2 = 300
+LIMIT_3 = 900
+LIMIT_4 = 1000
+
+# Subfolders
+destinations = {
+    "Under_200MB": LIMIT_1,
+    "200_to_300MB": LIMIT_2,
+    "300_to_900MB": LIMIT_3,
+    "Over_1000MB": LIMIT_4
+}
+
+# create subfolders
+for folder_name in destinations:
+    (videos_folder / folder_name).mkdir(parents=True, exist_ok=True)
+
+# allowed video extensions
+video_extensions = {".mp4", ".avi", ".mkv", ".mov", ".wmv", ".flv"}
+
+for file in videos_folder.iterdir():
+    if not file.is_file():
+        continue
+
+    if file.suffix.lower() not in video_extensions:
+        continue
+
+    size_mb = file.stat().st_size / (1024 * 1024)
+
+    if size_mb < LIMIT_1:
+        target_folder = videos_folder / "Under_200MB"
+    elif LIMIT_1 <= size_mb <= LIMIT_2:
+        target_folder = videos_folder / "200_to_300MB"
+    elif LIMIT_2 < size_mb <= LIMIT_3:
+        target_folder = videos_folder / "300_to_900MB"
+    else:
+        target_folder = videos_folder / "Over_1000MB"
+
+    print(f"Moving {file.name} → {target_folder.name}")
+    shutil.move(str(file), str(target_folder / file.name))
+
+print("\nDone! All videos organized 🎬")
 
